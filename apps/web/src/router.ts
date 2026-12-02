@@ -35,7 +35,15 @@ export function usePath(): string {
   return path;
 }
 
-export const VIEWS = ["timeline", "album", "places", "graph", "heatmap", "board"] as const;
+export const VIEWS = [
+  "timeline",
+  "album",
+  "places",
+  "graph",
+  "heatmap",
+  "board",
+  "leaderboard",
+] as const;
 export type View = (typeof VIEWS)[number];
 
 export type Route =

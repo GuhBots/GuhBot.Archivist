@@ -39,6 +39,7 @@ This directory came from `src/archivist/` in GuhBot.Discord, at commits `d4b46a8
 | `queries.ts` | The website's paged lists of artifacts and events, with the shared filters, album sorts, and stable cursors |
 | `entity-views.ts` | Structured characters, accounts, servers, and channels with their history, the side columns' lists, and creation times read from Discord IDs |
 | `views.ts` | Data for the timeline (lanes, stretches, dots, arrows, the event band, markers), calendar and heatmap day counts, and the character graph |
+| `leaderboard.ts` | Contributors ranked by the records they added, all time and in one month of the archive's timezone, named by their archive account or website sign-in |
 | `search.ts` | Case-insensitive, Unicode-normalized search for artifacts and entities |
 | `exports.ts` | Owner-only consistent snapshots zipped into `archivist-exports/` on the host, kept until the owner deletes them |
 | `archive-database.ts` | Opens an archive's `archive.db`, refuses newer schemas, and applies migrations |

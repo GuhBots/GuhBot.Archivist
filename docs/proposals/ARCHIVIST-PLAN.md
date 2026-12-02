@@ -6,7 +6,7 @@
 
 ## Purpose And Scope
 
-Preserve the history of a Discord community using original media, historical identities, and events in independent, portable archives. Build Archivist as a standalone website and API service in `GuhBot.Archivist`. The service owns the archive databases, original media, and application rules. The web interface is the primary place to contribute and research. `GuhBot.Discord` retains guild-restricted commands and announcement delivery as an authenticated API client. Include the horizontal timeline, album, object browser, character graph, research board, and heatmap.
+Preserve the history of a Discord community using original media, historical identities, and events in independent, portable archives. Build Archivist as a standalone website and API service in `GuhBot.Archivist`. The service owns the archive databases, original media, and application rules. The web interface is the primary place to contribute and research. `GuhBot.Discord` retains guild-restricted commands and announcement delivery as an authenticated API client. Include the horizontal timeline, album, object browser, character graph, research board, heatmap, and contributor leaderboard.
 
 The separate standalone viewer is outside this build. Its future reader must be able to interpret an exported archive without GuhBot, its operational database, credentials, or the original media host.
 
@@ -296,6 +296,14 @@ Count one unit per dated artifact and one per event start or earliest possible o
 ### Album
 
 The album shows every visible artifact as square tiles and nothing else, like a photo library. Tiles are grouped under month headings when sorted by date, with undated artifacts in their own section at the end. Contributors sort oldest first, newest first, or most recently added, and choose a small, medium, or large tile size. Shared filters apply. Tiles mark video, audio, unreadable files, and estimated or file-metadata dates. Selecting a tile opens the artifact's full details, with previous and next controls and arrow keys that step through the album in its current order.
+
+### Leaderboard
+
+The leaderboard ranks contributors by how many records they added, so the community can see who is building the archive. It counts the creator recorded on each artifact, event, character, account, server, channel, and missing-media request, so it adds no schema or stored state. It ranks Discord users only. Rows Archivist writes itself are left out. Only records that still exist count, because deletion removes a record and its log lines. Merging a character keeps only the surviving record's creator. Board gap cards are not counted.
+
+Contributors choose what to count: artifacts, events, characters, accounts, places (servers and channels together), missing-media requests, or every kind together. Every row shows the count for one month and for all time, and either column ranks the board. Months follow the archive's timezone, as heatmap days do, and the viewer steps back to the month of the earliest counted record. Contributors with the same count share a rank, and the next rank is skipped. Within a tie, the other column's count and then the name set the order. A contributor appears only when they added something in the ranked period.
+
+The website shows the top ten in a table with alternating row colors, gold, silver, and bronze for the first three ranks, and the viewer's row highlighted. When the viewer ranks lower, their row follows the top ten after a gap, and when they added nothing it shows their counts without a rank. Each row names the Discord account and the character it belongs to. The name comes from the archive account with that Discord ID, then from the contributor's latest website sign-in, and the Discord ID is always shown. Discord's `/leaderboard` posts the top five and the invoking contributor's rank in an embed. The owner requested the leaderboard on 2026-12-02.
 
 ### Prototype Review Decisions
 
@@ -1012,6 +1020,7 @@ Owner commands retain `/archivist-admin` in `OWNER_GUILD_ID`, but Archivist admi
 | `/archive preferences show`, `timezone`, `date-order`, `reset` | Self-service named timezone and all-number date order. Reset clears both, falling back to the selected archive timezone and year-month-day |
 | `/set-artifact-logs-channel` | Required archive and optional channel, defaulting to current channel. Configure one destination for all new artifacts in that archive |
 | `/remove-artifact-logs-channel` | Required archive. Remove future delivery setting, preserving old messages |
+| `/leaderboard` | Optional kind (artifacts by default), period (all time, this month, or last month), and archive. A public embed with the top five and the invoking contributor's rank and counts |
 
 The owner approved this intake flow on 2026-11-23.
 
@@ -1052,6 +1061,7 @@ Serve frontend and backend from the service origin. Prefix archive routes with `
 | `DELETE /requests/:id` | Expected version. Deletes a request, such as once it is found |
 | `GET /backlog`, `POST /backlog/flags`, `PATCH /backlog/:id` | Derived and manual gap review: priority, notes, and moves between Needed and Unrecoverable |
 | `DELETE /backlog/:id` | Expected version. Deletes a finished manual card. Derived cards are refused |
+| `GET /leaderboard` | Contributors ranked by records added. Takes `kind` (`artifact` by default, `event`, `character`, `account`, `place`, `request`, or `all`), `period` (`all` by default, or `month`), `month` as `YYYY-MM` (the archive's current month by default), and `limit` from 1 to 50 (default 10). Returns the top rows, totals, the first and current months, and the caller's own row. Shared filters do not apply |
 | `GET /timeline`, `/calendar`, `/graph`, `/heatmap` | Bounded view data using shared filters and date rules. The timeline takes a window of at most 60 years and a day, week, or month bucket, and returns lanes with activity stretches, shaded dots, arrows, the event band, and change markers. The calendar takes a month and the heatmap a year, returning separate artifact and event counts per day. The requested window replaces the shared date range for these three |
 | `GET /media/:mediaId`, `GET /media/:mediaId/preview` | Authorized original or preview streaming, including retained media, with byte ranges and private, revalidated caching. Never a direct filesystem path |
 | `GET /edit-log` | Authorized log download |
@@ -1232,6 +1242,7 @@ The owner's accepted batches A through F are reconciled here. Later clarificatio
 | Drive without a key | Public Drive links download from Google's public download address without setup. An optional `GOOGLE_DRIVE_API_KEY` switches to the official Drive API |
 | Formats | Images, videos, and audio are accepted: JPEG, PNG, WebP, GIF, MP4, MOV, WebM, MKV, AVI, MP3, M4A, WAV, Ogg, and FLAC |
 | Exact-date basis | Exact dates need no written basis, for artifacts and events. Only estimates need a reason. Archive schema version 2 removes the basis requirement and keeps earlier values |
+| Leaderboard | Requested on 2026-12-02. A website view and `/leaderboard` rank contributors by records added, all time and per month, from each record's stored creator. No schema change. See [Leaderboard](#leaderboard) |
 
 The earlier `Q01` through `Q19` topic discussion is resolved into the contract sections rather than retained as a competing open-question table. Accepted request and announcement clarifications are incorporated. The rows from archive selection through the end of the table record owner clarifications from 2026-11-23, including the test-server rehearsal feedback. If a final review changes a rule, update its contract, schema, interfaces, and acceptance fixture together.
 

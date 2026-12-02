@@ -2039,3 +2039,153 @@ button.chip.person:hover {
   border-radius: 0 0 8px 8px;
   background: var(--side);
 }
+
+/* Leaderboard: a ranked table with alternating rows and the viewer's row picked out. */
+.leaderboard-wrap {
+  padding: 12px 16px 16px;
+  overflow-x: auto;
+}
+.leaderboard {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: collapse;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.leaderboard th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--side);
+  color: var(--faint);
+  font-size: 11px;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  text-align: left;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.leaderboard th[aria-sort] {
+  color: var(--text);
+}
+.leaderboard th[aria-sort]::after {
+  content: " ↓";
+}
+.leaderboard td {
+  padding: 8px 12px;
+  vertical-align: middle;
+}
+.leaderboard tbody tr:nth-child(even) {
+  background: var(--side);
+}
+.leaderboard tbody tr:nth-child(odd) {
+  background: var(--main);
+}
+.leaderboard tr.you,
+.leaderboard tbody tr.you:nth-child(n) {
+  background: var(--accent-soft);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.leaderboard .rank {
+  width: 56px;
+  text-align: center;
+}
+.leaderboard .count {
+  width: 120px;
+  text-align: right;
+}
+.leaderboard td.count {
+  font-weight: 700;
+}
+.rank-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 6px;
+  border-radius: 14px;
+  color: var(--muted);
+  font-weight: 700;
+}
+.rank-badge.medal-1,
+.rank-badge.medal-2,
+.rank-badge.medal-3 {
+  color: #111214;
+}
+.rank-badge.medal-1 {
+  background: #f0b232;
+}
+.rank-badge.medal-2 {
+  background: #c0c4cc;
+}
+.rank-badge.medal-3 {
+  background: #cd7f32;
+}
+.leaderboard .who {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.leaderboard .who-text {
+  display: grid;
+  min-width: 0;
+}
+.leaderboard .who-text .nm {
+  overflow-wrap: anywhere;
+}
+.leaderboard .who-text small {
+  color: var(--faint);
+  font-size: 11px;
+}
+.you-tag {
+  margin-left: 8px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 11px;
+  vertical-align: middle;
+}
+.leaderboard tr.gap td {
+  padding: 2px 12px;
+  text-align: center;
+  color: var(--faint);
+  background: var(--main);
+}
+.leaderboard tr.empty-row td {
+  padding: 32px;
+  text-align: center;
+  color: var(--muted);
+}
+.leaderboard-note {
+  margin: 10px 0 0;
+}
+.leaderboard th abbr {
+  text-decoration: none;
+}
+/* Phone width: the table fits without sideways scrolling. */
+@media (max-width: 600px) {
+  .leaderboard-wrap {
+    padding: 8px;
+  }
+  .leaderboard {
+    min-width: 0;
+    font-size: 13px;
+  }
+  .leaderboard th,
+  .leaderboard td {
+    padding: 6px;
+  }
+  .leaderboard .rank {
+    width: 36px;
+  }
+  .leaderboard .count {
+    width: auto;
+  }
+  .leaderboard .who-text small,
+  .leaderboard .who .av {
+    display: none;
+  }
+}

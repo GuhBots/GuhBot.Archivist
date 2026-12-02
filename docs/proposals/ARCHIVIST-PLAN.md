@@ -295,7 +295,7 @@ Count one unit per dated artifact and one per event start or earliest possible o
 
 ### Album
 
-The album shows every visible artifact as square tiles and nothing else, like a photo library. Tiles are grouped under month headings when sorted by date, with undated artifacts in their own section at the end. Contributors sort oldest first, newest first, or most recently added, and choose a small, medium, or large tile size. Shared filters apply. Tiles mark video, audio, unreadable files, and estimated or file-metadata dates. Selecting a tile opens the artifact's full details, with previous and next controls and arrow keys that step through the album in its current order.
+The album shows every visible artifact as square tiles and nothing else, like a photo library. Tiles are grouped under month headings when sorted by date, with undated artifacts in their own section at the end. Contributors sort oldest first, newest first, or most recently added, and choose a small, medium, or large tile size. Shared filters apply. Tiles mark video, audio, unreadable files, and estimated or file-metadata dates. Selecting a tile opens the artifact's full details, with previous and next controls and arrow keys that step through the album in its current order. On 2026-12-02 the owner asked for the previous and next controls to stay in one place while the window resizes. They are translucent panels fixed at the screen's left and right edges, covering the middle of its height, in every window that steps through artifacts or pictures. The backdrop above and below them still closes the window.
 
 ### Leaderboard
 

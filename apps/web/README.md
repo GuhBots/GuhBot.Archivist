@@ -7,7 +7,7 @@ The frontend of Archivist's website, built with React, Vite, and Tailwind into `
 | `index.html` | The page every address loads. The server adds a `<base>` tag for the path the website lives under |
 | `src/main.tsx`, `src/App.tsx` | Sign-in, choosing an archive, and the archive's shared state |
 | `src/Shell.tsx` | The top bar, the place and character columns, the account menu, search, and windows over the page |
-| `src/views/` | One file per view: timeline, album, places, graph, heatmap, board, and the character page |
+| `src/views/` | One file per view: timeline, album, places, graph, heatmap, board, leaderboard, and the character page |
 | `src/modals/` | Windows such as an artifact's details, adding an artifact, filters, the calendar, and place editing |
 | `src/components/` | Pieces several views share, such as pictures, pickers, and typed dates |
 | `src/api.ts` | Calls to the website's own routes. Response types come from the server workspace's code |
@@ -33,7 +33,7 @@ npm run build && npm run build:tests --workspace apps/server
 node apps/server/.test-build/tests/archivist/e2e/serve.js 3100 /archivist
 ```
 
-Set the printed `member` or `owner` value as the `archivist_session` cookie for `127.0.0.1`, then open the printed address. The owner's administration routes are mounted too, so the owner's cookie can remove the member from the whitelist with `DELETE /api/archives/<archive>/members/200000000000000002`. The member's next click then shows "No access yet".
+Set the printed `member` or `owner` value as the `archivist_session` cookie for `127.0.0.1`, then open the printed address. Twelve made-up contributors added its artifacts over the last three months, and the member added only one, so the member's leaderboard shows the top ten with their own row below it. The owner's administration routes are mounted too, so the owner's cookie can remove the member from the whitelist with `DELETE /api/archives/<archive>/members/200000000000000002`. The member's next click then shows "No access yet".
 
 Any request that the service answers with an ended session or lost access makes the whole app show its sign-in or "No access yet" screen, wherever the viewer was. `src/api.ts` sends the `archivist:access-ended` window event, and `src/App.tsx` listens for it.
 
@@ -96,6 +96,12 @@ Pointing at a character lights up their connections. Selecting one focuses it an
 ## Board
 
 The research board lists missing-media requests and gap cards in Needed and Unrecoverable, highest priority first. It keeps only what is still missing, so nothing records what was found or done. Selecting a request opens `src/modals/RequestModal.tsx`, which edits its description, dates, characters, events, priority, and notes in either bucket, and deletes it. Found it deletes a request, also from Unrecoverable, after a confirmation. A request moves to Unrecoverable with a reason and can be reopened. Gap cards that follow the data are deleted by themselves when the information is added. Selecting a gap card opens its priority and notes, and a button that opens the artifact, event, account, character, or place to fill in what is missing. Date-research flags and "to fill in" cards are marked done by hand, which deletes them. Cards keep their column's width, and long titles wrap. The tray adds a request, flags an artifact's date for research, and shows all cards, only requests, or only gaps. Nobody is assigned anything.
+
+## Leaderboard
+
+The leaderboard ranks contributors by how many records they added, from the creator stored on each record. The table shows the top ten with alternating row colors, gold, silver, and bronze badges for the first three ranks, and the viewer's own row highlighted. A viewer outside the top ten sees their row below it after a gap, with their rank, or with a dash when they added nothing in the ranked period. Each row shows the Discord account (the archive account with that Discord ID, else the name from the contributor's latest website sign-in), its Discord ID, the character the account belongs to, and the counts for the chosen month and for all time.
+
+The tray ranks by all time or by the month, steps between months back to the first one with a counted record, and chooses what to count: artifacts, events, characters, accounts, places, missing media, or everything. This browser remembers the ranking and kind. Months follow the archive's timezone. Deleted records no longer count. Below 1400 pixels the top bar shows the Leaderboard tab as its trophy icon only, so the bar stays on one line.
 
 ## Character Page
 

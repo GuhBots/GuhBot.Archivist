@@ -112,6 +112,12 @@ Every error is `{code, message, details}`. `message` is safe to show the contrib
 | `POST /api/archives/<id>/requests` | `{description, characters: [ids], constraint: {kind, day?, start?, end?, eventId?}, events?, researchNotes?}` |
 | `GET`, `PATCH /api/archives/<id>/requests/<requestId>` | Read, or change with `{expectedVersion, description?, constraint?, researchNotes?, addCharacters?, removeCharacters?, addEvents?, removeEvents?}`. A request's `status` is `needed` or `unrecoverable`. Moving between buckets is website-only, and a request found there is deleted, so later reads answer `404` |
 
+### The Leaderboard
+
+| Route | Purpose |
+| --- | --- |
+| `GET /api/archives/<id>/leaderboard?kind=&period=&month=&limit=` | Contributors ranked by records added. `kind` is `artifact` (default), `event`, `character`, `account`, `place`, `request`, or `all`. `period` is `all` (default) or `month`. `month` is `YYYY-MM` in the archive's timezone, this month by default. `limit` is 1 to 50, default 10. Returns `{kind, period, month, currentMonth, firstMonth, timezone, totals: {month, allTime, contributors}, entries, you}`. Each entry, and `you`, is `{rank, userId, name, avatarMediaId, avatarUrl, accountId, character: {id, knownName} \| null, month, allTime}`. `rank` is null when the contributor added nothing in the ranked period. `name` is null when neither an archive account nor a website sign-in names them |
+
 ### The Logs Channel
 
 | Route | Purpose |

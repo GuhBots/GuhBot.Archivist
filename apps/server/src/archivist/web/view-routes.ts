@@ -1,13 +1,15 @@
 import type { FastifyInstance } from "fastify";
 import type { ArchivistContext } from "../context.js";
+import { leaderboard } from "../leaderboard.js";
 import { readEventFilters, readFilters } from "../queries.js";
 import { dayCounts, graphView, periodDays, timelineView } from "../views.js";
 import type { Auth } from "./auth.js";
 
 /**
- * View data under `/api/archives/:archiveId`. Each takes the shared filters.
- * For the timeline, calendar, and heatmap, the requested window or period
- * sets the days, so the shared date range is not applied on top of it.
+ * View data under `/api/archives/:archiveId`. Each takes the shared filters
+ * except the leaderboard, which counts who added records rather than showing
+ * them. For the timeline, calendar, and heatmap, the requested window or
+ * period sets the days, so the shared date range is not applied on top of it.
  */
 
 type Request = { Params: { archiveId: string }; Querystring: Record<string, unknown> };
@@ -52,6 +54,18 @@ export function registerViewRoutes(
       archiveId: request.params.archiveId,
       ...periodDays(request.query.year, "year"),
       ...windowless(request.query),
+    });
+  });
+
+  /** Who added the most records of a kind, ranked all time or in one month. */
+  scope.get<Request>(`${base}/leaderboard`, async (request) => {
+    const { actor } = await auth.requireActor(request);
+    return leaderboard(context, actor, {
+      archiveId: request.params.archiveId,
+      kind: request.query.kind,
+      period: request.query.period,
+      month: request.query.month,
+      limit: request.query.limit,
     });
   });
 

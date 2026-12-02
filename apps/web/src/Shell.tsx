@@ -29,6 +29,7 @@ import { BoardView } from "./views/BoardView.js";
 import { CharacterPage } from "./views/CharacterPage.js";
 import { GraphView } from "./views/GraphView.js";
 import { HeatmapView } from "./views/HeatmapView.js";
+import { LeaderboardView } from "./views/LeaderboardView.js";
 import { PlaceView } from "./views/PlaceView.js";
 import { TimelineView } from "./views/TimelineView.js";
 
@@ -95,6 +96,16 @@ const VIEW_LABELS: Record<View, { label: string; icon: ReactNode }> = {
       </>
     ),
   },
+  leaderboard: {
+    label: "Leaderboard",
+    icon: (
+      <>
+        <path d="M4.5 2h7v4a3.5 3.5 0 0 1-7 0V2z" />
+        <path d="M4.5 3.5H2v1a2.5 2.5 0 0 0 2.6 2.5M11.5 3.5H14v1a2.5 2.5 0 0 1-2.6 2.5" />
+        <path d="M8 9.5V12M5 14h6M6 12h4" />
+      </>
+    ),
+  },
 };
 
 /** Opens windows over the page from anywhere: artifacts, events, and any other dialog. */
@@ -153,6 +164,7 @@ export function Shell() {
       graph: <GraphView />,
       heatmap: <HeatmapView />,
       board: <BoardView />,
+      leaderboard: <LeaderboardView />,
     }[route.view];
   }
 
@@ -211,6 +223,8 @@ function TopBar(props: { current: View | null; onDrawer(which: "places" | "chara
             key={view}
             className="tab"
             href={`${BASE}${viewPath(archive.archiveId, view)}`}
+            aria-label={VIEW_LABELS[view].label}
+            title={VIEW_LABELS[view].label}
             aria-current={props.current === view ? "page" : undefined}
             onClick={(event) => {
               event.preventDefault();
@@ -226,7 +240,10 @@ function TopBar(props: { current: View | null; onDrawer(which: "places" | "chara
             >
               {VIEW_LABELS[view].icon}
             </svg>
-            <span>{VIEW_LABELS[view].label}</span>
+            {/* The seventh tab shows only its icon on narrower screens, so the top bar stays on one line. */}
+            <span className={view === "leaderboard" ? "wide-only" : undefined}>
+              {VIEW_LABELS[view].label}
+            </span>
           </a>
         ))}
       </nav>

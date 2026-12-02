@@ -3,9 +3,27 @@ import { mediaUrl, type Picture } from "./api.js";
 import { initials } from "./format.js";
 
 /**
+ * Stepping through a list in a window, such as an album's artifacts. A null
+ * step means there is nothing further that way, or stepping is paused, such
+ * as while an edit is open.
+ */
+export interface Steps {
+  /** What one step shows, such as "artifact", for the controls' names. */
+  noun: string;
+  previous: (() => void) | null;
+  next: (() => void) | null;
+}
+
+/**
  * A dialog over the page. Escape and the backdrop close it, and focus
  * returns where it was. Only the body scrolls, so the footer, which holds
  * Save, is always in view.
+ *
+ * With `steps`, translucent panels at the screen's left and right edges step
+ * back and forward. They stay put while the window changes size from one
+ * item to the next, so repeated clicks land on the same spot. They cover
+ * only the middle of the screen's height, so the backdrop above and below
+ * still closes the window.
  */
 export function Modal(props: {
   title: string;
@@ -14,6 +32,7 @@ export function Modal(props: {
   wide?: boolean;
   children: ReactNode;
   onKey?: (event: KeyboardEvent) => void;
+  steps?: Steps;
 }) {
   const box = useRef<HTMLDivElement>(null);
   // The handlers can change while the window stays open, such as when an
@@ -40,7 +59,7 @@ export function Modal(props: {
   const { onClose } = props;
   return (
     <div
-      className="backdrop"
+      className={`backdrop ${props.steps ? "has-steps" : ""}`}
       onMouseDown={(event) => event.target === event.currentTarget && onClose()}
     >
       <div
@@ -61,7 +80,44 @@ export function Modal(props: {
         <div className="modal-body">{props.children}</div>
         {props.footer ? <footer>{props.footer}</footer> : <span />}
       </div>
+      {props.steps ? (
+        <>
+          <StepZone side="previous" noun={props.steps.noun} onStep={props.steps.previous} />
+          <StepZone side="next" noun={props.steps.noun} onStep={props.steps.next} />
+        </>
+      ) : null}
     </div>
+  );
+}
+
+/**
+ * One side's stepping panel. At the end of the list it stays in place,
+ * dimmed, rather than disappearing, so a click meant for it does not land
+ * on the backdrop and close the window. It uses `aria-disabled` because a
+ * disabled button may pass the click through to the backdrop.
+ */
+function StepZone(props: { side: "previous" | "next"; noun: string; onStep: (() => void) | null }) {
+  const previous = props.side === "previous";
+  const label = `${previous ? "Previous" : "Next"} ${props.noun}`;
+  return (
+    <button
+      type="button"
+      className={`step-zone ${props.side}`}
+      aria-label={label}
+      title={`${label} (${previous ? "left" : "right"} arrow key)`}
+      aria-disabled={props.onStep ? undefined : "true"}
+      onClick={() => props.onStep?.()}
+    >
+      <svg
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        aria-hidden="true"
+      >
+        <path d={previous ? "M10 2.5L4.5 8l5.5 5.5" : "M6 2.5L11.5 8 6 13.5"} />
+      </svg>
+    </button>
   );
 }
 

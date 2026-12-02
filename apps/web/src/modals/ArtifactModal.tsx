@@ -9,7 +9,7 @@ import { basisText, byteText, dayText, shortId } from "../format.js";
 import { navigate, viewPath } from "../router.js";
 import { useWindows } from "../Shell.js";
 import { useArchive } from "../state.js";
-import { ErrorNote, Modal } from "../ui.js";
+import { ErrorNote, Modal, type Steps } from "../ui.js";
 
 type Loaded = ArtifactDetails & { names: Record<string, string> };
 
@@ -96,7 +96,9 @@ export function ArtifactModal(props: { id: string; nav?: Nav }) {
   const onKey = useCallback(
     (event: KeyboardEvent) => {
       const target = event.target as HTMLElement;
-      if (editing || target.closest("input:not([type=checkbox]), textarea, select")) return;
+      // Typing moves the caret, and a focused player seeks, so neither steps.
+      if (editing || target.closest("input:not([type=checkbox]), textarea, select, video, audio"))
+        return;
       if (event.key === "ArrowLeft") step(-1);
       if (event.key === "ArrowRight") step(1);
     },
@@ -107,34 +109,20 @@ export function ArtifactModal(props: { id: string; nav?: Nav }) {
     ? `${props.nav.title ? `${props.nav.title} · ` : ""}${props.nav.index + 1} of ${props.nav.ids.length}`
     : `Artifact ${shortId(props.id)}`;
 
-  const navButtons = props.nav ? (
-    <>
-      <button
-        className="btn"
-        type="button"
-        aria-label="Previous artifact"
-        disabled={props.nav.index === 0}
-        onClick={() => step(-1)}
-      >
-        ‹
-      </button>
-      <button
-        className="btn"
-        type="button"
-        aria-label="Next artifact"
-        disabled={props.nav.index === props.nav.ids.length - 1}
-        onClick={() => step(1)}
-      >
-        ›
-      </button>
-      <span className="grow" />
-    </>
-  ) : null;
+  // Stepping pauses while an edit is open, so unsaved changes are not lost.
+  const steps: Steps | undefined =
+    props.nav && props.nav.ids.length > 1
+      ? {
+          noun: "artifact",
+          previous: !editing && props.nav.index > 0 ? () => step(-1) : null,
+          next: !editing && props.nav.index < props.nav.ids.length - 1 ? () => step(1) : null,
+        }
+      : undefined;
 
   if (!artifact) {
     // The same window, with placeholders where the artifact will be.
     return (
-      <Modal title={title} wide onClose={windows.close} onKey={onKey} footer={navButtons}>
+      <Modal title={title} wide onClose={windows.close} onKey={onKey} steps={steps}>
         <div className="content">
           {error ? (
             <ErrorNote error={error} />
@@ -224,6 +212,7 @@ export function ArtifactModal(props: { id: string; nav?: Nav }) {
       wide
       onClose={windows.close}
       onKey={onKey}
+      steps={steps}
       footer={
         editing ? (
           <>
@@ -243,7 +232,6 @@ export function ArtifactModal(props: { id: string; nav?: Nav }) {
           </>
         ) : (
           <>
-            {navButtons}
             <button className="btn danger" type="button" onClick={() => setConfirmDelete(true)}>
               Delete
             </button>

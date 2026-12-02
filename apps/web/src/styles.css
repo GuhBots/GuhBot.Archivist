@@ -1398,6 +1398,78 @@ body.graph-panning .graph-svg {
   background: var(--raised);
   color: var(--text);
 }
+
+/*
+ * Stepping panels at the screen's edges, beside a window that steps through
+ * a list. They are fixed to the screen, so they stay put while the window
+ * changes size, and the backdrop leaves room so they never cover the window.
+ */
+.backdrop.has-steps {
+  padding-inline: calc(var(--step-zone-width) + var(--step-zone-edge) + 16px);
+}
+.backdrop {
+  --step-zone-width: 72px;
+  --step-zone-edge: 16px;
+}
+.step-zone {
+  position: fixed;
+  top: 50%;
+  transform: translateY(-50%);
+  width: var(--step-zone-width);
+  height: min(50vh, 480px);
+  min-height: 160px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.4);
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background 0.12s,
+    color 0.12s;
+}
+.step-zone.previous {
+  left: max(var(--step-zone-edge), env(safe-area-inset-left, 0px));
+}
+.step-zone.next {
+  right: max(var(--step-zone-edge), env(safe-area-inset-right, 0px));
+}
+.step-zone:hover,
+.step-zone:focus-visible {
+  background: rgba(255, 255, 255, 0.14);
+  color: rgba(255, 255, 255, 0.85);
+}
+.step-zone:active {
+  background: rgba(255, 255, 255, 0.2);
+}
+.step-zone[aria-disabled="true"],
+.step-zone[aria-disabled="true"]:hover,
+.step-zone[aria-disabled="true"]:active {
+  background: rgba(255, 255, 255, 0.03);
+  color: rgba(255, 255, 255, 0.12);
+  cursor: default;
+}
+.step-zone svg {
+  width: 28px;
+  height: 28px;
+}
+@media (max-width: 600px) {
+  .backdrop {
+    --step-zone-width: 36px;
+    --step-zone-edge: 4px;
+  }
+  .backdrop.has-steps {
+    padding-inline: calc(var(--step-zone-width) + var(--step-zone-edge) + 4px);
+  }
+  .step-zone svg {
+    width: 20px;
+    height: 20px;
+  }
+}
 .icon-btn svg {
   width: 18px;
   height: 18px;

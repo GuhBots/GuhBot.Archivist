@@ -75,7 +75,7 @@ Drag or scroll to move, and hold Ctrl while scrolling to zoom. Each dot counts a
 
 ## Album
 
-The head shows how many artifacts match and, with no filters, the size of all their original files. Each tile's caption and the artifact window show the file's size. Stepping with the arrows or the keyboard keeps the artifact window open and swaps its contents. The window keeps what it has loaded and loads the next and previous artifacts ahead, so most steps show at once, and shows placeholders of the same size otherwise.
+The head shows how many artifacts match and, with no filters, the size of all their original files. Each tile's caption and the artifact window show the file's size. Stepping keeps the artifact window open and swaps its contents. Translucent panels at the screen's left and right edges step back and forward, and so do the left and right arrow keys. The panels are fixed to the screen, so they stay in the same place while the window changes size from one artifact to the next, and they cover only the middle of the screen's height, so clicking the backdrop above or below them still closes the window. A panel with nothing further that way stays in place, dimmed, so a quick extra click does not close the window. Stepping pauses while an edit is open, and the arrow keys seek instead of stepping while a video or audio player has focus. Every window that steps through artifacts works this way, from the album, timeline dots, places, the graph, events, and character pages. `Modal` in `src/ui.tsx` draws the panels for any window given `steps`. The window keeps what it has loaded and loads the next and previous artifacts ahead, so most steps show at once, and shows placeholders of the same size otherwise.
 
 ## Places
 
@@ -99,6 +99,6 @@ The research board lists missing-media requests and gap cards in Needed and Unre
 
 ## Character Page
 
-A character's page shows their facts, picture, aliases, main accounts, each account's dated names, avatars, and memberships, who introduced them and whom they introduced, and their artifacts and events. The picture is the latest one known and says where it comes from. Selecting it opens every picture they have had, oldest first, with arrow keys to step through. Originals are shown, so GIF avatars play.
+A character's page shows their facts, picture, aliases, main accounts, each account's dated names, avatars, and memberships, who introduced them and whom they introduced, and their artifacts and events. The picture is the latest one known and says where it comes from. Selecting it opens every picture they have had, oldest first, with the same edge panels and arrow keys to step through. Originals are shown, so GIF avatars play.
 
 Edit History adds and removes dated entries, saves the facts, uploads avatars and the fallback picture, links an existing account or adds a new one, and merges a duplicate character after reviewing every difference. Each change checks the version just loaded. An introduction this character made is changed on the page of the character who was introduced. The tray shows the character on the timeline or the graph.

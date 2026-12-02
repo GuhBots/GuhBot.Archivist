@@ -36,20 +36,14 @@ export function PicturesModal(props: { character: CharacterView; start?: number 
       wide
       onClose={windows.close}
       onKey={onKey}
-      footer={
-        <>
-          <button className="btn" type="button" disabled={index === 0} onClick={() => step(-1)}>
-            Previous
-          </button>
-          <button
-            className="btn"
-            type="button"
-            disabled={index === list.length - 1}
-            onClick={() => step(1)}
-          >
-            Next
-          </button>
-        </>
+      steps={
+        list.length > 1
+          ? {
+              noun: "picture",
+              previous: index > 0 ? () => step(-1) : null,
+              next: index < list.length - 1 ? () => step(1) : null,
+            }
+          : undefined
       }
     >
       <div className="content">

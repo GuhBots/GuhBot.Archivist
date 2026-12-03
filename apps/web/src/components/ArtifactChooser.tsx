@@ -8,28 +8,20 @@ import {
 } from "../api.js";
 import { dayText, shortId } from "../format.js";
 import { useSettled } from "../Shell.js";
-import { Thumb } from "./Media.js";
 
 export interface ChosenArtifact {
   id: string;
   description: string;
 }
 
-type Hit = Pick<ArtifactSummary, "id" | "description" | "day" | "media">;
+type Hit = Pick<ArtifactSummary, "id" | "description" | "day">;
 
 /** A looked-up artifact in the same shape as a search match. */
 function hitOf(artifact: ArtifactDetails): Hit {
-  const { media } = artifact;
-  const kind = media.mimeType.startsWith("video/")
-    ? "video"
-    : media.mimeType.startsWith("audio/")
-      ? "audio"
-      : "image";
   return {
     id: artifact.id,
     description: artifact.description,
     day: artifact.dates.selected?.date.archiveDay ?? null,
-    media: { ...media, kind, filename: media.originalFilename },
   };
 }
 
@@ -38,7 +30,7 @@ const ID_LIKE = /^[0-9a-f]{8}(?:-[0-9a-f-]{0,28})?$/i;
 
 /**
  * Chooses one artifact by typing part of its description or its ID. The
- * matches show their picture, date, and short ID.
+ * matches show only their description and date, without loading pictures.
  */
 export function ArtifactChooser(props: {
   archiveId: string;
@@ -103,7 +95,7 @@ export function ArtifactChooser(props: {
       />
       {typed && !hits.length ? <span className="hint">Nothing matches yet.</span> : null}
       {hits.length ? (
-        <div className="picker-hits artifact-hits">
+        <div className="picker-hits">
           {hits.map((hit) => (
             <button
               key={hit.id}
@@ -113,15 +105,7 @@ export function ArtifactChooser(props: {
                 setText("");
               }}
             >
-              <span className="thumb">
-                <Thumb archiveId={props.archiveId} media={hit.media} />
-              </span>
-              <span>
-                {hit.description}
-                <small>
-                  {dayText(hit.day)} · {shortId(hit.id)}
-                </small>
-              </span>
+              {hit.description} <small>{dayText(hit.day)}</small>
             </button>
           ))}
         </div>

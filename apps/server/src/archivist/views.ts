@@ -114,6 +114,13 @@ export interface TimelineView {
   bucket: Bucket;
   laneGapDays: number;
   lanes: TimelineLane[];
+  /**
+   * The first and last day with activity on any lane under the filters, over
+   * all time, so the website can draw its main lane unbroken from the first
+   * artifact to the last even where the window holds none. Null when nothing
+   * is dated.
+   */
+  span: { start: string; end: string } | null;
   /** Events that lasted across a range or happened sometime in one, overlapping the window. */
   band: {
     id: string;
@@ -360,6 +367,15 @@ export function timelineView(
     }
   }
 
+  let span: TimelineView["span"] = null;
+  for (const days of activity.values()) {
+    for (const day of days.keys()) {
+      if (!span) span = { start: day, end: day };
+      else if (day < span.start) span.start = day;
+      else if (day > span.end) span.end = day;
+    }
+  }
+
   for (const lane of lanes) {
     // A dated name or icon that differs from the one in effect just before marks a new era.
     // Before any dated name, a place goes by its label. A first known icon is not a change.
@@ -403,6 +419,7 @@ export function timelineView(
     bucket,
     laneGapDays: gap,
     lanes,
+    span,
     band,
     markers: timelineMarkers(db, fromDay, toDay, input.filters.characters),
     undated: undatedCount(db, input.filters),

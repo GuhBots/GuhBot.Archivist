@@ -654,14 +654,20 @@ body.lane-dragging .tl-wrap .grip {
   cursor: grabbing;
 }
 .tl-wrap .grip:focus-visible circle,
-.tl-wrap .lane-toggle:focus-visible ellipse {
+.tl-wrap .lane-toggle:focus-visible ellipse,
+.tl-wrap .lane-toggle:focus-visible polygon {
   stroke: var(--accent);
 }
 .tl-wrap .lane-toggle {
   cursor: pointer;
 }
+/* Chrome outlines a clicked SVG button, so only keyboard focus shows one, as in the graph. */
+.tl-wrap .lane-toggle:focus:not(:focus-visible) {
+  outline: none;
+}
 .tl-wrap .lane-toggle:hover ellipse,
-.tl-wrap .lane-toggle:hover circle {
+.tl-wrap .lane-toggle:hover circle,
+.tl-wrap .lane-toggle:hover polygon {
   stroke: var(--text);
 }
 .legend b.arw {

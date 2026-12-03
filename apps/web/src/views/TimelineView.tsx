@@ -37,7 +37,8 @@ import { ViewFrame } from "./ViewFrame.js";
  * for the main server, other servers, group chats, and Unassigned, with
  * activity stretches, shaded dots, arrows for one-day events and server
  * changes, an optional row of character pictures, the event band, and the
- * calendar ruler. Lane order and hidden lanes belong to this browser.
+ * calendar ruler. Lane order, hidden lanes, and the main lane belong to
+ * this browser.
  */
 
 type Zoom = "day" | "month" | "year";
@@ -51,7 +52,15 @@ const MAX_SPAN_DAYS = 366 * 60 - 1;
 
 type Layers = { server: boolean; names: boolean; avatars: boolean; mains: boolean };
 const DEFAULT_LAYERS: Layers = { server: true, names: false, avatars: false, mains: false };
-type LanePrefs = { order: string[]; hidden: string[] };
+/**
+ * `main` is the lane this browser treats as the main one, which the other
+ * lanes branch off. Null means none. Left out, the archive's main server is
+ * used, so a viewer who never picks one sees the archive's choice.
+ */
+type LanePrefs = { order: string[]; hidden: string[]; main?: string | null };
+
+/** How far before a stretch its branch leaves the main lane, and after it rejoins. */
+const BRANCH_REACH = 18;
 
 function latestAt<T extends { day: string | null }>(list: T[], day: string): T | null {
   let best: T | null = null;
@@ -254,6 +263,10 @@ export function TimelineView() {
       hidden: hide ? [...prefs.hidden, id] : prefs.hidden.filter((x) => x !== id),
     });
   };
+  const mainId =
+    prefs.main !== undefined ? prefs.main : (lanes.find((lane) => lane.isMain)?.id ?? null);
+  const setMain = (id: string | null) => savePrefs({ ...prefs, main: id });
+  const canBeMain = (lane: TimelineLane) => lane.kind !== "unassigned";
 
   // Wheel: a mouse wheel or sideways swipe moves through time; Ctrl or a pinch zooms.
   useEffect(() => {
@@ -313,7 +326,7 @@ export function TimelineView() {
   const bandTop = markerTop + (markerRow ? 34 : 0) + 6;
   const rulerTop = bandTop + bandH + 6;
   const height = rulerTop + 52;
-  const mainIndex = visible.findIndex((lane) => lane.isMain);
+  const mainIndex = visible.findIndex((lane) => lane.id === mainId);
 
   const openGallery = async (laneId: string, start: string, end: string, label: string) => {
     const page = await api<ArtifactPage>(
@@ -355,10 +368,56 @@ export function TimelineView() {
         opacity={0.4}
       />,
     );
+    const isMain = i === mainIndex;
+    if (isMain && data?.span) {
+      // The main lane runs unbroken from the first activity on any lane to the last,
+      // thinner than its own stretches, which are drawn over it.
+      content.push(
+        <line
+          key={`trunk-${lane.id}`}
+          x1={x(dayNumber(data.span.start)) - 6}
+          x2={x(dayNumber(data.span.end)) + 6}
+          y1={lineY}
+          y2={lineY}
+          stroke={lane.color}
+          strokeWidth={3}
+          strokeLinecap="round"
+        />,
+      );
+    }
+    const branches = !isMain && canBeMain(lane) && mainIndex !== -1;
+    const mainY = top + mainIndex * LANE_H + LANE_H - 14;
     for (const segment of lane.segments) {
       const x1 = x(dayNumber(segment.start)) - 6;
       const x2 = Math.max(x(dayNumber(segment.end)) + 6, x1 + 12);
-      if (x2 < LABEL_W || x1 > width) continue;
+      if (x2 < LABEL_W - BRANCH_REACH || x1 > width + BRANCH_REACH) continue;
+      if (branches) {
+        // A dotted branch leaves the main lane where this stretch starts and rejoins it
+        // where the stretch ends. It shows when the lane was active, not ancestry.
+        for (const [edge, d] of [
+          [
+            "out",
+            `M${x1 - BRANCH_REACH} ${mainY} C ${x1 - 6} ${mainY}, ${x1 - 14} ${lineY}, ${x1} ${lineY}`,
+          ],
+          [
+            "in",
+            `M${x2} ${lineY} C ${x2 + 14} ${lineY}, ${x2 + 6} ${mainY}, ${x2 + BRANCH_REACH} ${mainY}`,
+          ],
+        ] as const) {
+          content.push(
+            <path
+              key={`branch-${edge}-${lane.id}-${segment.start}`}
+              d={d}
+              fill="none"
+              stroke={lane.color}
+              strokeWidth={2}
+              strokeDasharray="4 5"
+              opacity={0.55}
+              pointerEvents="none"
+            />,
+          );
+        }
+      }
       content.push(
         <line
           key={`seg-${lane.id}-${segment.start}`}
@@ -372,21 +431,6 @@ export function TimelineView() {
           strokeLinecap="round"
         />,
       );
-      if (!lane.isMain && lane.kind !== "unassigned" && mainIndex !== -1) {
-        // A branch from the main lane where this lane appears. It does not assert ancestry.
-        const mainY = top + mainIndex * LANE_H + LANE_H - 14;
-        content.push(
-          <path
-            key={`branch-${lane.id}-${segment.start}`}
-            d={`M${x1 - 18} ${mainY} C ${x1 - 6} ${mainY}, ${x1 - 14} ${lineY}, ${x1} ${lineY}`}
-            fill="none"
-            stroke={lane.color}
-            strokeWidth={2}
-            strokeDasharray="4 5"
-            opacity={0.55}
-          />,
-        );
-      }
     }
     // A dot sits on its artifacts' average day, as an arrow sits on its day, so
     // their order reads right at every zoom. Only dots that would overlap move.
@@ -846,14 +890,19 @@ export function TimelineView() {
           {name.length > room ? `${name.slice(0, room - 1)}…` : name}
         </text>
         <text className="t-faint" x={52} y={y0 + LANE_H - 18}>
-          {lane.isMain
-            ? "main server"
-            : lane.kind === "unassigned"
-              ? "DMs and unknown"
-              : lane.kind === "group_chat"
-                ? "group chat"
-                : "server"}
+          {lane.kind === "unassigned"
+            ? "DMs and unknown"
+            : `${lane.id === mainId ? "main " : ""}${lane.kind === "group_chat" ? "group chat" : "server"}`}
         </text>
+        {withEye && canBeMain(lane) ? (
+          <MainToggle
+            x={LABEL_W - 37}
+            y={y0 + 14}
+            name={name}
+            main={lane.id === mainId}
+            onToggle={() => setMain(lane.id === mainId ? null : lane.id)}
+          />
+        ) : null}
         {withEye ? (
           <g
             className="lane-toggle"
@@ -1062,6 +1111,10 @@ export function TimelineView() {
                     Event strips: solid for something that lasted, dashed for something that
                     happened sometime in that span
                   </span>
+                  <span className="legend">
+                    Dotted curves: a lane branching off the main lane, the one marked with a filled
+                    star, where its activity starts, and rejoining it where it stops
+                  </span>
                 </div>
               ) : popover.kind === "layers" ? (
                 <>
@@ -1105,14 +1158,30 @@ export function TimelineView() {
                       {laneName(lane, centerDay)}
                     </label>
                   ))}
+                  <label>
+                    Main lane
+                    <select
+                      className="btn"
+                      value={mainId ?? ""}
+                      onChange={(event) => setMain(event.target.value || null)}
+                    >
+                      <option value="">None</option>
+                      {lanes.filter(canBeMain).map((lane) => (
+                        <option key={lane.id} value={lane.id}>
+                          {laneName(lane, centerDay)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
                   <span className="hint">
-                    Drag the dots beside a lane's name to move it. Your order and hidden lanes only
-                    change your view.
+                    Drag the dots beside a lane's name to move it. The star beside it makes it the
+                    main lane, which the others branch off. Your order, hidden lanes, and main lane
+                    only change your view.
                   </span>
                   <button
                     className="btn ghost"
                     type="button"
-                    onClick={() => savePrefs({ order: [], hidden: [] })}
+                    onClick={() => savePrefs({ ...prefs, order: [], hidden: [] })}
                   >
                     Reset to the default order
                   </button>
@@ -1180,6 +1249,65 @@ export function TimelineView() {
         )}
       </div>
     </ViewFrame>
+  );
+}
+
+/** A five-pointed star's corners around (cx, cy), for the main-lane button. */
+function starPoints(cx: number, cy: number, outer: number, inner: number): string {
+  return Array.from({ length: 10 }, (_, i) => {
+    const r = i % 2 ? inner : outer;
+    const angle = -Math.PI / 2 + (i * Math.PI) / 5;
+    return `${(cx + r * Math.cos(angle)).toFixed(2)},${(cy + r * Math.sin(angle)).toFixed(2)}`;
+  }).join(" ");
+}
+
+/**
+ * The star beside a lane's eye. Selecting it makes the lane the main one in
+ * this browser, which the other lanes branch off, and selecting it on the
+ * main lane leaves no main lane.
+ */
+function MainToggle(props: {
+  x: number;
+  y: number;
+  name: string;
+  main: boolean;
+  onToggle: () => void;
+}) {
+  const label = props.main
+    ? `${props.name} is the main lane. Stop branching off it`
+    : `Make ${props.name} the main lane`;
+  return (
+    <g
+      className="lane-toggle"
+      tabIndex={0}
+      role="button"
+      aria-pressed={props.main}
+      aria-label={label}
+      onPointerDown={(event) => event.stopPropagation()}
+      onClick={(event) => {
+        event.stopPropagation();
+        props.onToggle();
+      }}
+      onKeyDown={(event) => {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        event.preventDefault();
+        props.onToggle();
+      }}
+    >
+      <rect x={props.x - 11} y={props.y - 10} width={22} height={20} fill="transparent" />
+      <polygon
+        points={starPoints(props.x, props.y, 7, 3)}
+        fill={props.main ? "var(--text)" : "none"}
+        stroke={props.main ? "var(--text)" : "#80848e"}
+        strokeWidth={1.4}
+        strokeLinejoin="round"
+      />
+      <title>
+        {props.main
+          ? "The main lane. Other lanes branch off it in this browser only. Select to stop."
+          : "Make this the main lane. Other lanes branch off it in this browser only."}
+      </title>
+    </g>
   );
 }
 

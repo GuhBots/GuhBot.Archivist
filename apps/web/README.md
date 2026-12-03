@@ -5,6 +5,7 @@ The frontend of Archivist's website, built with React, Vite, and Tailwind into `
 | Path | Contents |
 | --- | --- |
 | `index.html` | The page every address loads. The server adds a `<base>` tag for the path the website lives under |
+| `public/favicon.svg` | The browser tab icon, the GuhBot logo. Vite copies `public/` into `dist/` unchanged |
 | `src/main.tsx`, `src/App.tsx` | Sign-in, choosing an archive, and the archive's shared state |
 | `src/Shell.tsx` | The top bar, the place and character columns, the account menu, search, and windows over the page |
 | `src/views/` | One file per view: timeline, album, places, graph, heatmap, board, leaderboard, and the character page |
@@ -39,7 +40,7 @@ Any request that the service answers with an ended session or lost access makes 
 
 ## Per-Viewer Settings
 
-The timeline's lane order, hidden lanes, zoom, and marker layers, the album's sort and tile size, and the last archive and timeline position are kept in the browser's storage. They change only that viewer's view and are not archive data.
+The timeline's lane order, hidden lanes, main lane, zoom, and marker layers, the album's sort and tile size, and the last archive and timeline position are kept in the browser's storage. They change only that viewer's view and are not archive data.
 
 ## Adding Records
 
@@ -71,7 +72,9 @@ Characters, accounts, servers, channels, and group chats are deleted from their 
 
 ## Timeline
 
-Drag or scroll to move, and hold Ctrl while scrolling to zoom. Each dot counts a lane's artifacts in a day, week, or month, depending on the zoom, and sits on their average day, as an arrow sits on its event's day, so the two read in the right order at every zoom. Dots that would overlap are moved apart. The ruler names days at day zoom and months otherwise, with months or years on a second row. The period at the left edge is always named, so a scrolled view shows which month or year it is in. The tray's Legend button explains the dot shades, dashed outlines, arrows, and event strips. Today centers the timeline on today's date in the archive's timezone.
+Drag or scroll to move, and hold Ctrl while scrolling to zoom. Each dot counts a lane's artifacts in a day, week, or month, depending on the zoom, and sits on their average day, as an arrow sits on its event's day, so the two read in the right order at every zoom. Dots that would overlap are moved apart. The ruler names days at day zoom and months otherwise, with months or years on a second row. The period at the left edge is always named, so a scrolled view shows which month or year it is in. The tray's Legend button explains the dot shades, dashed outlines, arrows, event strips, and branches. Today centers the timeline on today's date in the archive's timezone.
+
+The star beside a lane's eye makes it the main lane in this browser, and selecting the filled star again leaves none. The Lanes control in the tray offers the same choice, for narrow screens where the star and eye are hidden. Until a viewer chooses, the archive's main server is the main lane. The main lane is drawn as one thin line from the first activity on any lane to the last, which the timeline response gives as its `span`, with the lane's own stretches over it. Every other lane except Unassigned branches off it with a dotted curve where each of its stretches starts, and rejoins it where the stretch ends, whether it sits above or below the main lane.
 
 ## Album
 
@@ -95,7 +98,7 @@ Pointing at a character lights up their connections. Selecting one focuses it an
 
 ## Board
 
-The research board lists missing-media requests and gap cards in Needed and Unrecoverable, highest priority first. It keeps only what is still missing, so nothing records what was found or done. Selecting a request opens `src/modals/RequestModal.tsx`, which edits its description, dates, characters, events, priority, and notes in either bucket, and deletes it. Found it deletes a request, also from Unrecoverable, after a confirmation. A request moves to Unrecoverable with a reason and can be reopened. Gap cards that follow the data are deleted by themselves when the information is added. Selecting a gap card opens its priority and notes, and a button that opens the artifact, event, account, character, or place to fill in what is missing. Date-research flags and "to fill in" cards are marked done by hand, which deletes them. Cards keep their column's width, and long titles wrap. The tray adds a request, flags an artifact's date for research, and shows all cards, only requests, or only gaps. Nobody is assigned anything.
+The research board lists missing-media requests and gap cards in Needed and Unrecoverable, highest priority first. It keeps only what is still missing, so nothing records what was found or done. Selecting a request opens `src/modals/RequestModal.tsx`, which edits its description, dates, characters, events, priority, and notes in either bucket, and deletes it. Found it deletes a request, also from Unrecoverable, after a confirmation. A request moves to Unrecoverable with a reason and can be reopened. Gap cards that follow the data are deleted by themselves when the information is added. Selecting a gap card opens its priority and notes, and a button that opens the artifact, event, account, character, or place to fill in what is missing. Date-research flags and "to fill in" cards are marked done by hand, which deletes them. Cards keep their column's width, and long titles wrap. The tray adds a request, flags an artifact's date for research, and shows all cards, only requests, or only gaps. Choosing the artifact to flag lists each match's description and date only, without loading pictures. Nobody is assigned anything.
 
 ## Leaderboard
 

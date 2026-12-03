@@ -249,6 +249,17 @@ test("the timeline returns lanes with activity stretches, shaded dots, arrows, t
   );
   assert.deepEqual(view.lanes[0]!.dots, [], "the undated meme has no dot");
   assert.equal(view.undated, 1);
+  // The span runs from the first activity on any lane to the last, the Road Trip
+  // artifact here, even for a window that holds none, so the main lane can be unbroken.
+  assert.deepEqual(view.span, { start: "2019-08-03", end: "2020-07-18" });
+  const later = await get<TimelineView>(
+    "/timeline?fromDay=2022-01-01&toDay=2022-12-31&bucket=month",
+  );
+  assert.deepEqual(later.span, view.span);
+  assert.equal(
+    later.lanes.every((lane) => lane.segments.length === 0),
+    true,
+  );
 
   assert.deepEqual(
     view.band.map((b) => [b.title, b.dateKind, b.estimated]),
